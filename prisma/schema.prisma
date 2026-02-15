@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  rating    Float    @default(5.0)
+  createdAt DateTime @default(now())
+  bookings  Booking[]
+}
+
+model Cab {
+  id              String   @id @default(uuid())
+  driverName      String
+  capacity        Int      @default(4)
+  currentLat      Float
+  currentLng      Float
+  status          String   @default("IDLE") // IDLE, EN_ROUTE
+  rides           Ride[]
+  createdAt       DateTime @default(now())
+}
+
+model Booking {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  cabId       String?
+  sourceLat   Float
+  sourceLng   Float
+  destLat     Float
+  destLng     Float
+  status      String   @default("PENDING") // PENDING, ASSIGNED, COMPLETED, CANCELLED
+  cost        Float?
+  createdAt   DateTime @default(now())
+  rideId      String?
+  ride        Ride?    @relation(fields: [rideId], references: [id])
+}
+
+model Ride {
+  id        String    @id @default(uuid())
+  cabId     String
+  cab       Cab       @relation(fields: [cabId], references: [id])
+  bookings  Booking[]
+  route     String    // JSON string storing the ordered route
+  status    String    @default("PLANNED") // PLANNED, IN_PROGRESS, COMPLETED
+  createdAt DateTime  @default(now())
+}
